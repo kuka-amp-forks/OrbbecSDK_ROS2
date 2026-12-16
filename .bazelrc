@@ -9,6 +9,11 @@ common --experimental_convenience_symlinks=ignore
 build --jobs=8
 test --test_output=errors
 
+# Soften registry fetches on a cold cache: a wide-open download fan-out
+# trips rate limiting on the registry server.
+common --http_max_parallel_downloads=4
+common --experimental_repository_downloader_retries=5
+
 # One RMW implementation (matches the driver's own runtime target and any
 # consuming root module's own pick): otherwise rmw_implementation's
 # ament_index bundles every implementation's cc_shared_library as a
