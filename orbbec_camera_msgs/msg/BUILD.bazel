@@ -1,0 +1,84 @@
+load("@rosidl_default_generators//:defs.bzl", "ros_message")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "DepthFilterParam.msg",
+    "DepthFilterState.msg",
+    "DepthFiltersStatus.msg",
+    "DeviceInfo.msg",
+    "DeviceStatus.msg",
+    "Extrinsics.msg",
+    "IMUInfo.msg",
+    "Metadata.msg",
+    "RGBD.msg",
+])
+
+ros_message(
+    name = "DepthFilterParam",
+    src = "DepthFilterParam.msg",
+    package = "orbbec_camera_msgs",
+)
+
+ros_message(
+    name = "DepthFilterState",
+    src = "DepthFilterState.msg",
+    package = "orbbec_camera_msgs",
+    deps = ["//orbbec_camera_msgs/msg:DepthFilterParam"],
+)
+
+ros_message(
+    name = "DepthFiltersStatus",
+    src = "DepthFiltersStatus.msg",
+    package = "orbbec_camera_msgs",
+    deps = [
+        "//orbbec_camera_msgs/msg:DepthFilterState",
+        "@std_msgs//msg:Header",
+    ],
+)
+
+ros_message(
+    name = "DeviceInfo",
+    src = "DeviceInfo.msg",
+    package = "orbbec_camera_msgs",
+    deps = ["@std_msgs//msg:Header"],
+)
+
+ros_message(
+    name = "DeviceStatus",
+    src = "DeviceStatus.msg",
+    package = "orbbec_camera_msgs",
+    deps = ["@std_msgs//msg:Header"],
+)
+
+ros_message(
+    name = "Extrinsics",
+    src = "Extrinsics.msg",
+    package = "orbbec_camera_msgs",
+    deps = ["@std_msgs//msg:Header"],
+)
+
+ros_message(
+    name = "IMUInfo",
+    src = "IMUInfo.msg",
+    package = "orbbec_camera_msgs",
+    deps = ["@std_msgs//msg:Header"],
+)
+
+ros_message(
+    name = "Metadata",
+    src = "Metadata.msg",
+    package = "orbbec_camera_msgs",
+    deps = ["@std_msgs//msg:Header"],
+)
+
+ros_message(
+    name = "RGBD",
+    src = "RGBD.msg",
+    package = "orbbec_camera_msgs",
+    deps = [
+        "@sensor_msgs//msg:CameraInfo",
+        "@sensor_msgs//msg:Image",
+        "@std_msgs//msg:Header",
+    ],
+)

@@ -1,0 +1,40 @@
+load("@rosidl_default_generators//:defs.bzl", "default_generators")
+
+package(default_visibility = ["//visibility:public"])
+
+# The package's language bindings over its interfaces (":cc" + ":cc_shared"
+# to link them dynamically, ":py"), the ROS Central Registry's convention.
+default_generators(
+    dependencies = [
+        "@sensor_msgs",
+        "@std_msgs",
+    ],
+    # Without this, the generated headers land under orbbec_sdk_ros2/ (the
+    # Bazel module's own name, this repo's single module for every package):
+    # the ROS package name is orbbec_camera_msgs regardless.
+    export_name = "orbbec_camera_msgs",
+    package_xml = "package.xml",
+    deps = [
+        "//orbbec_camera_msgs/msg:DepthFilterParam",
+        "//orbbec_camera_msgs/msg:DepthFilterState",
+        "//orbbec_camera_msgs/msg:DepthFiltersStatus",
+        "//orbbec_camera_msgs/msg:DeviceInfo",
+        "//orbbec_camera_msgs/msg:DeviceStatus",
+        "//orbbec_camera_msgs/msg:Extrinsics",
+        "//orbbec_camera_msgs/msg:IMUInfo",
+        "//orbbec_camera_msgs/msg:Metadata",
+        "//orbbec_camera_msgs/msg:RGBD",
+        "//orbbec_camera_msgs/srv:CameraTrigger",
+        "//orbbec_camera_msgs/srv:GetBool",
+        "//orbbec_camera_msgs/srv:GetCameraInfo",
+        "//orbbec_camera_msgs/srv:GetDeviceInfo",
+        "//orbbec_camera_msgs/srv:GetInt32",
+        "//orbbec_camera_msgs/srv:GetString",
+        "//orbbec_camera_msgs/srv:GetUserCalibParams",
+        "//orbbec_camera_msgs/srv:SetArrays",
+        "//orbbec_camera_msgs/srv:SetFilter",
+        "//orbbec_camera_msgs/srv:SetInt32",
+        "//orbbec_camera_msgs/srv:SetString",
+        "//orbbec_camera_msgs/srv:SetUserCalibParams",
+    ],
+)

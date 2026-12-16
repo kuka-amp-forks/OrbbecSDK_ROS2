@@ -1,0 +1,45 @@
+name: Bazel
+
+on:
+  push:
+    branches: [amp]
+  pull_request:
+    branches: [amp]
+  workflow_dispatch: {}
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: amd64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mount Bazel cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/bazel
+          key: bazel-${{ matrix.arch }}-${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock') }}
+          restore-keys: bazel-${{ matrix.arch }}-
+
+      - uses: bazel-contrib/setup-bazel@0.14.0
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ matrix.arch }}
+          repository-cache: true
+
+      # orbbec_camera's library links the vendor SDK for this runner's own
+      # arch only (cc_import's select() on @platforms//cpu); each matrix leg
+      # therefore builds and tests natively, no cross toolchain.
+      - name: bazel build //...
+        run: bazel build //...
+
+      - name: bazel test //...
+        run: bazel test //...

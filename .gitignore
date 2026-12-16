@@ -769,3 +769,8 @@ FodyWeavers.xsd
 # Additional files built by Visual Studio
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudio,visualstudiocode,c++,python,jetbrains+all,ros,ros2
+
+# Bazel's convenience symlinks and lock file: both host-specific, regenerated
+# by `bazel build`.
+/bazel-*
+MODULE.bazel.lock

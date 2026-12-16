@@ -1,0 +1,130 @@
+load("@rclcpp_components//:defs.bzl", "rclcpp_components_register_node")
+load("@rosdistro//ament:defs.bzl", "ament_index")
+load("@rosdistro//cc:defs.bzl", "ros_local_defines")
+load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library", "cc_shared_library")
+
+package(default_visibility = ["//visibility:public"])
+
+# The prebuilt vendor SDK: amd64 and arm64 each ship their own libOrbbecSDK.so
+# under SDK/lib/<arch>/. arm32 is not supported upstream.
+cc_import(
+    name = "orbbec_sdk_import",
+    shared_library = select({
+        "@platforms//cpu:x86_64": "SDK/lib/x64/libOrbbecSDK.so",
+        "@platforms//cpu:aarch64": "SDK/lib/arm64/libOrbbecSDK.so",
+    }),
+)
+
+cc_library(
+    name = "orbbec_sdk",
+    hdrs = glob(["SDK/include/**"]),
+    includes = ["SDK/include"],
+    deps = [":orbbec_sdk_import"],
+)
+
+# Every vendor .so the SDK dlopen()s at run time (depth engines, filters, the
+# firmware updater) plus the versioned libOrbbecSDK.so.* the driver binary's
+# DT_NEEDED actually names: shipped as runtime data next to the driver, not
+# linked.
+_SDK_RUNTIME = select({
+    "@platforms//cpu:x86_64": glob(["SDK/lib/x64/**"], exclude = ["SDK/lib/x64/*.cmake"]),
+    "@platforms//cpu:aarch64": glob(["SDK/lib/arm64/**"], exclude = ["SDK/lib/arm64/*.cmake"]),
+})
+
+# cc_shared_library/cc_library pairs (the ROS Central Registry builds every
+# library twice: `<name>` is the .so, `<name>_library`/`:cc` the static half
+# other packages link against -- see any registry module's own BUILD.bazel,
+# e.g. @cv_bridge//:BUILD.bazel's DEPENDENCIES).
+DEPENDENCIES = {
+    "//orbbec_camera_msgs:cc_shared": "//orbbec_camera_msgs:cc",
+    "@ament_index_cpp//:ament_index_cpp": "@ament_index_cpp//:ament_index_cpp_library",
+    "@backward_ros//:backward": "@backward_ros//:backward_library",
+    "@camera_calibration_parsers//:camera_calibration_parsers": "@camera_calibration_parsers//:camera_calibration_parsers_library",
+    "@camera_info_manager//:camera_info_manager": "@camera_info_manager//:camera_info_manager_library",
+    "@cv_bridge//:cv_bridge": "@cv_bridge//:cv_bridge_library",
+    "@diagnostic_msgs//:cc_shared": "@diagnostic_msgs//:cc",
+    "@diagnostic_updater//:diagnostic_updater": "@diagnostic_updater//:diagnostic_updater_library",
+    "@image_publisher//:image_publisher": "@image_publisher//:image_publisher_library",
+    "@image_transport//:image_transport": "@image_transport//:image_transport_library",
+    "@lifecycle_msgs//:cc_shared": "@lifecycle_msgs//:cc",
+    "@message_filters//:message_filters": "@message_filters//:message_filters_library",
+    "@rclcpp//:rclcpp": "@rclcpp//:rclcpp_library",
+    "@rclcpp_components//:rclcpp_components": "@rclcpp_components//:rclcpp_components_library",
+    "@rosdistro//cc:opencv": "@rosdistro//cc:opencv_library",
+    "@sensor_msgs//:cc_shared": "@sensor_msgs//:cc",
+    "@statistics_msgs//:cc_shared": "@statistics_msgs//:cc",
+    "@std_msgs//:cc_shared": "@std_msgs//:cc",
+    "@std_srvs//:cc_shared": "@std_srvs//:cc",
+    "@tf2//:tf2": "@tf2//:tf2_library",
+    "@tf2_msgs//:cc_shared": "@tf2_msgs//:cc",
+    "@tf2_ros//:tf2_ros": "@tf2_ros//:tf2_ros_library",
+    "@tf2_sensor_msgs//:tf2_sensor_msgs": "@tf2_sensor_msgs//:tf2_sensor_msgs_library",
+    "@rosdistro//cc:yaml-cpp": "@rosdistro//cc:yaml-cpp_library",
+}
+
+# Header-only or static-only: no cc_shared_library half to pair with.
+STATIC_ONLY = [
+    ":orbbec_sdk",
+    "@openssl//:crypto",
+    "@rosdistro//cc:eigen",
+]
+
+cc_library(
+    name = "orbbec_camera_library",
+    srcs = [
+        "src/d2c_viewer.cpp",
+        "src/dynamic_params.cpp",
+        "src/frame_timestamp_csv_logger.cpp",
+        "src/image_publisher.cpp",
+        "src/jpeg_decoder.cpp",
+        "src/ob_camera_node.cpp",
+        "src/ob_camera_node_driver.cpp",
+        "src/ob_lidar_node.cpp",
+        "src/ros_param_backend.cpp",
+        "src/ros_service.cpp",
+        "src/synced_imu_publisher.cpp",
+        "src/trigger_failure_monitor.cpp",
+        "src/utils.cpp",
+    ],
+    hdrs = glob(["include/**"]),
+    copts = [
+        "-std=c++17",
+        "-Wno-deprecated-declarations",
+    ],
+    includes = [
+        "include",
+        "tools",
+    ],
+    local_defines = ros_local_defines(),
+    deps = DEPENDENCIES.values() + STATIC_ONLY,
+)
+
+cc_shared_library(
+    name = "orbbec_camera",
+    dynamic_deps = DEPENDENCIES.keys(),
+    exports_filter = ["//:__subpackages__"],
+    deps = [":orbbec_camera_library"],
+)
+
+# The vendor SDK's runtime .so's reach the node only through the package's
+# own ament_index (`lib_data` below): rclcpp_components_register_node's own
+# `data` can't take a select().
+rclcpp_components_register_node(
+    name = "orbbec_camera_node",
+    component = ":orbbec_camera",
+    node_name = "orbbec_camera_node",
+    plugin = "orbbec_camera::OBCameraNodeDriver",
+)
+
+ament_index(
+    name = "ament_index",
+    components = [":orbbec_camera_node_record"],
+    data = glob([
+        "launch/**",
+        "config/**",
+    ]),
+    executables = [":orbbec_camera_node"],
+    lib_data = _SDK_RUNTIME,
+    libraries = [":orbbec_camera"],
+    package_xml = "package.xml",
+)

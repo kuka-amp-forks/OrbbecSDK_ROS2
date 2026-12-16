@@ -1,0 +1,73 @@
+"""orbbec_sdk_ros2: the Orbbec ROS 2 driver, its messages and the prebuilt SDK.
+
+One Bazel module for the whole fork (orbbec_camera, orbbec_camera_msgs): they
+version and release together, so there is no value in splitting them into
+Bazel modules of their own. A consuming root module pins this in with
+git_override.
+"""
+
+module(name = "orbbec_sdk_ros2", version = "0.1.0")
+
+bazel_dep(name = "openssl", version = "3.5.8.bcr.0.rcr.0")
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "rules_cc", version = "0.2.26.rcr.1")
+
+# ROS 2 Lyrical from the ROS Central Registry: `ros` pins every package of the
+# release to one consistent set, the same snapshot a consuming root module's
+# own MODULE.bazel resolves (keeps this module's graph from picking a
+# different snapshot when used standalone vs. pinned in elsewhere).
+bazel_dep(name = "ros", version = "lyrical.2026-10-05.rcr.0")
+bazel_dep(name = "rosdistro", version = "lyrical.2026-10-05.rcr.0")
+
+# Overrides a non-root module declares are only honored when that module is
+# root (bzlmod): these apply to this module's own standalone build (its CI),
+# and are silently skipped when pinned in as a non-root module by a consuming
+# root module that overrides the same ones itself.
+single_version_override(
+    module_name = "rosdistro",
+    patch_strip = 1,
+    patches = ["//patches:rosdistro_lean_ament_package.patch"],
+    version = "lyrical.2026-10-05.rcr.0",
+)
+single_version_override(
+    module_name = "rclpy",
+    patch_strip = 1,
+    patches = ["//patches:rclpy_lean_ament_index.patch"],
+)
+
+# The packages this module's BUILD files name directly, at the registry's
+# 0.0.0 convention: they resolve to `ros`'s pin above.
+bazel_dep(name = "ament_index_cpp", version = "0.0.0")
+bazel_dep(name = "backward_ros", version = "0.0.0")
+bazel_dep(name = "builtin_interfaces", version = "0.0.0")
+bazel_dep(name = "camera_calibration_parsers", version = "0.0.0")
+bazel_dep(name = "camera_info_manager", version = "0.0.0")
+bazel_dep(name = "cv_bridge", version = "0.0.0")
+bazel_dep(name = "diagnostic_msgs", version = "0.0.0")
+bazel_dep(name = "diagnostic_updater", version = "0.0.0")
+bazel_dep(name = "image_publisher", version = "0.0.0")
+bazel_dep(name = "image_transport", version = "0.0.0")
+bazel_dep(name = "lifecycle_msgs", version = "0.0.0")
+bazel_dep(name = "message_filters", version = "0.0.0")
+bazel_dep(name = "rclcpp", version = "0.0.0")
+bazel_dep(name = "rclcpp_components", version = "0.0.0")
+bazel_dep(name = "rosidl_default_generators", version = "0.0.0")
+bazel_dep(name = "sensor_msgs", version = "0.0.0")
+bazel_dep(name = "statistics_msgs", version = "0.0.0")
+bazel_dep(name = "std_msgs", version = "0.0.0")
+bazel_dep(name = "std_srvs", version = "0.0.0")
+bazel_dep(name = "tf2", version = "0.0.0")
+bazel_dep(name = "tf2_msgs", version = "0.0.0")
+bazel_dep(name = "tf2_ros", version = "0.0.0")
+bazel_dep(name = "tf2_sensor_msgs", version = "0.0.0")
+
+# A Python toolchain, for orbbec_camera_msgs' generated `:py` bindings when
+# this module builds standalone (a consuming root module registers its own
+# otherwise).
+bazel_dep(name = "rules_python", version = "2.5.2")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12",
+)

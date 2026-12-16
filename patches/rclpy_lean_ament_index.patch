@@ -1,0 +1,29 @@
+Keep rclpy's ament index entry to what it looks up at run time. Through the
+packages it named, it pulled in @rosdistro//:ament_package (every third-party
+library and pip package of the distribution) wherever rclpy is used, e.g.
+under ros2launch.
+
+diff --git a/BUILD.bazel b/BUILD.bazel
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -198,15 +198,11 @@
+ 
+ ament_index(
+     name = "ament_index",
+-    deps = [
+-        "@rcl//:ament_package",
+-        "@rcl_action//:ament_package",
+-        "@rcl_lifecycle//:ament_package",
+-        "@rcl_logging_interface//:ament_package",
+-        "@rcpputils//:ament_package",
+-        "@rcutils//:ament_package",
+-        "@rmw_implementation//:ament_index",
+-    ],
++    # Only what rclpy looks up at run time. The ament_package entries of the
++    # libraries its extension links (which it loads through its own runfiles)
++    # chain to @rosdistro//:ament_package: every third-party library and pip
++    # package of the distribution, OpenCV, PyQt and pytest included.
++    deps = ["@rmw_implementation//:ament_index"],
+ )
+ 
+ py_library(

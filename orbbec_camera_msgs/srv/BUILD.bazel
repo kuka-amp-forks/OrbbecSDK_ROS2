@@ -1,0 +1,96 @@
+load("@rosidl_default_generators//:defs.bzl", "ros_service")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "CameraTrigger.srv",
+    "GetBool.srv",
+    "GetCameraInfo.srv",
+    "GetDeviceInfo.srv",
+    "GetInt32.srv",
+    "GetString.srv",
+    "GetUserCalibParams.srv",
+    "SetArrays.srv",
+    "SetFilter.srv",
+    "SetInt32.srv",
+    "SetString.srv",
+    "SetUserCalibParams.srv",
+])
+
+ros_service(
+    name = "CameraTrigger",
+    src = "CameraTrigger.srv",
+    package = "orbbec_camera_msgs",
+    deps = [
+        "@sensor_msgs//msg:CameraInfo",
+        "@sensor_msgs//msg:Image",
+    ],
+)
+
+ros_service(
+    name = "GetBool",
+    src = "GetBool.srv",
+    package = "orbbec_camera_msgs",
+)
+
+ros_service(
+    name = "GetCameraInfo",
+    src = "GetCameraInfo.srv",
+    package = "orbbec_camera_msgs",
+    deps = ["@sensor_msgs//msg:CameraInfo"],
+)
+
+ros_service(
+    name = "GetDeviceInfo",
+    src = "GetDeviceInfo.srv",
+    package = "orbbec_camera_msgs",
+    deps = ["//orbbec_camera_msgs/msg:DeviceInfo"],
+)
+
+ros_service(
+    name = "GetInt32",
+    src = "GetInt32.srv",
+    package = "orbbec_camera_msgs",
+)
+
+ros_service(
+    name = "GetString",
+    src = "GetString.srv",
+    package = "orbbec_camera_msgs",
+)
+
+ros_service(
+    name = "GetUserCalibParams",
+    src = "GetUserCalibParams.srv",
+    package = "orbbec_camera_msgs",
+)
+
+ros_service(
+    name = "SetArrays",
+    src = "SetArrays.srv",
+    package = "orbbec_camera_msgs",
+)
+
+ros_service(
+    name = "SetFilter",
+    src = "SetFilter.srv",
+    package = "orbbec_camera_msgs",
+)
+
+ros_service(
+    name = "SetInt32",
+    src = "SetInt32.srv",
+    package = "orbbec_camera_msgs",
+)
+
+ros_service(
+    name = "SetString",
+    src = "SetString.srv",
+    package = "orbbec_camera_msgs",
+)
+
+ros_service(
+    name = "SetUserCalibParams",
+    src = "SetUserCalibParams.srv",
+    package = "orbbec_camera_msgs",
+)
